@@ -257,7 +257,7 @@
 
       <div id="panelCoord" class="panel">
         <div class="row">
-          <input id="coordInput" type="text" placeholder="貼上座標，例：22.6273, 120.3014" autocomplete="off" />
+          <input id="coordInput" type="text" placeholder="貼上座標，例：23.9872, 121.6015" autocomplete="off" />
           <button id="coordSearchBtn" class="primary-btn" type="button">查詢</button>
         </div>
         <div class="hint">支援「緯度, 經度」、空白分隔或含座標的 Google Maps 連結。</div>
@@ -274,7 +274,7 @@
         <span class="leg-item"><i class="leg-dot" style="background:#dc2626;"></i>地上單口</span>
         <span class="leg-item"><i class="leg-dot" style="background:#d97706;"></i>地上雙口</span>
         <span class="leg-item"><i class="leg-dot" style="background:#0284c7;"></i>地下式</span>
-        <span class="leg-item" style="margin-left:auto;">點擊下方卡片可連動地圖</span>
+        <span class="leg-item" style="margin-left:auto;">長按地圖可定點查詢｜點擊下方卡片可連動地圖</span>
       </div>
     </section>
 
@@ -382,7 +382,7 @@
       subtitle: '消防栓極速定位系統',
       version: APP_VERSION,
       updatedAt: '',
-      defaultCenter: [22.6273, 120.3014],
+      defaultCenter: [23.9872, 121.6015],
       defaultDistrict: '苓雅區',
       districts: KAOHSIUNG_DISTRICTS,
       counterUrl: 'https://script.google.com/macros/s/AKfycbxKVrtzLM1rvpBSJMIniZWxivydTqd8aLaLf_iPQqoXkAdbPXXEA0ZWJYwP-f9IQFeSyw/exec',
@@ -527,9 +527,17 @@
       if (!map) {
         const initCenter = Array.isArray(APP_CONFIG.defaultCenter) && APP_CONFIG.defaultCenter.length === 2
           ? APP_CONFIG.defaultCenter
-          : [22.6273, 120.3014];
+          : [23.9872, 121.6015];
         map = L.map('map', { center: initCenter, zoom: 16, layers: [nlscEmap] });
         L.control.layers({ '臺灣通用地圖': nlscEmap, '衛星影像': nlscPhoto }, null, { position: 'topright' }).addTo(map);
+      map.on('contextmenu', (e) => {
+        const { lat, lng } = e.latlng;
+        if (typeof queryByCoord === 'function') {
+          queryByCoord(lat, lng, `地圖長按點 (${lat.toFixed(6)}, ${lng.toFixed(6)})`);
+        } else if (typeof runHydrantQuery === 'function') {
+          runHydrantQuery(lat, lng, `地圖長按點 (${lat.toFixed(6)}, ${lng.toFixed(6)})`);
+        }
+      });
         hydLayer = L.layerGroup().addTo(map);
         markerLayer = L.layerGroup().addTo(map);
       }
@@ -818,7 +826,7 @@
       clearStatus();
       const parsed = parseCoord(document.getElementById('coordInput').value);
       if (!parsed) {
-        showStatus('無法解析座標，請輸入如 22.6273, 120.3014 的格式。', 'error');
+        showStatus('無法解析座標，請輸入如 23.9872, 121.6015 的格式。', 'error');
         return;
       }
       renderHydrants(parsed.lat, parsed.lng, `座標 (${parsed.lat.toFixed(5)}, ${parsed.lng.toFixed(5)})`);
@@ -921,7 +929,7 @@
 
       const c = Array.isArray(APP_CONFIG.defaultCenter) && APP_CONFIG.defaultCenter.length === 2
         ? APP_CONFIG.defaultCenter
-        : [22.6273, 120.3014];
+        : [23.9872, 121.6015];
       renderMap(c[0], c[1], APP_CONFIG.title || '花蓮水源查詢', []);
 
       try {
