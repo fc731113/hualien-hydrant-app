@@ -213,14 +213,6 @@
       background: none; border: none; padding: 0; color: #38bdf8;
       text-decoration: underline; font-weight: 700; font-size: 0.82rem; cursor: pointer;
     }
-  
-    #map, .leaflet-container, .leaflet-pane, .leaflet-tile-pane, .leaflet-marker-pane {
-      -webkit-user-select: none !important;
-      user-select: none !important;
-      -webkit-touch-callout: none !important;
-      touch-action: none;
-    }
-
   </style>
 </head>
 <body>
@@ -257,7 +249,7 @@
       <div id="panelAddr" class="panel active">
         <div class="row">
           <select id="districtSelect" aria-label="行政區"></select>
-          <input id="addrInput" type="text" placeholder="例：花蓮市上海街147號 或 玉里鎮民權街27號" autocomplete="off" />
+          <input id="addrInput" type="text" placeholder="例：苓雅區四維三路2號 或 鹽埕區七賢三路110號" autocomplete="off" />
         </div>
         <button id="addrSearchBtn" class="primary-btn" type="button">查詢門牌周邊水源</button>
         <div class="hint">支援自動辨識行政區、語音/常見錯字自動修正與國字數字轉換。</div>
@@ -265,7 +257,7 @@
 
       <div id="panelCoord" class="panel">
         <div class="row">
-          <input id="coordInput" type="text" placeholder="貼上座標，例：23.9872, 121.6015" autocomplete="off" />
+          <input id="coordInput" type="text" placeholder="貼上座標，例：22.6273, 120.3014" autocomplete="off" />
           <button id="coordSearchBtn" class="primary-btn" type="button">查詢</button>
         </div>
         <div class="hint">支援「緯度, 經度」、空白分隔或含座標的 Google Maps 連結。</div>
@@ -282,7 +274,7 @@
         <span class="leg-item"><i class="leg-dot" style="background:#dc2626;"></i>地上單口</span>
         <span class="leg-item"><i class="leg-dot" style="background:#d97706;"></i>地上雙口</span>
         <span class="leg-item"><i class="leg-dot" style="background:#0284c7;"></i>地下式</span>
-        <span class="leg-item" style="margin-left:auto;">長按地圖可定點查詢｜點擊下方卡片可連動地圖</span>
+        <span class="leg-item" style="margin-left:auto;">點擊下方卡片可連動地圖</span>
       </div>
     </section>
 
@@ -362,7 +354,7 @@
     const MAX_RESULTS = 20;
 
     const KAOHSIUNG_DISTRICTS = [
-      '玉里鎮', '鼓山區', '左營區', '楠梓區', '三民區', '新興區', '前金區', '花蓮市', '前鎮區', '旗津區',
+      '鹽埕區', '鼓山區', '左營區', '楠梓區', '三民區', '新興區', '前金區', '苓雅區', '前鎮區', '旗津區',
       '小港區', '鳳山區', '林園區', '大寮區', '大樹區', '大社區', '仁武區', '鳥松區', '岡山區', '橋頭區',
       '燕巢區', '田寮區', '阿蓮區', '路竹區', '湖內區', '茄萣區', '永安區', '彌陀區', '梓官區', '旗山區',
       '美濃區', '六龜區', '甲仙區', '杉林區', '內門區', '茂林區', '桃源區', '那瑪夏區'
@@ -390,8 +382,8 @@
       subtitle: '消防栓極速定位系統',
       version: APP_VERSION,
       updatedAt: '',
-      defaultCenter: [23.9872, 121.6015],
-      defaultDistrict: '花蓮市',
+      defaultCenter: [22.6273, 120.3014],
+      defaultDistrict: '苓雅區',
       districts: KAOHSIUNG_DISTRICTS,
       counterUrl: 'https://script.google.com/macros/s/AKfycbxKVrtzLM1rvpBSJMIniZWxivydTqd8aLaLf_iPQqoXkAdbPXXEA0ZWJYwP-f9IQFeSyw/exec',
       typoPhraseMap: [['台', '臺']]
@@ -535,9 +527,8 @@
       if (!map) {
         const initCenter = Array.isArray(APP_CONFIG.defaultCenter) && APP_CONFIG.defaultCenter.length === 2
           ? APP_CONFIG.defaultCenter
-          : [23.9872, 121.6015];
+          : [22.6273, 120.3014];
         map = L.map('map', { center: initCenter, zoom: 16, layers: [nlscEmap] });
-        bindMapLongPress(map);
         L.control.layers({ '臺灣通用地圖': nlscEmap, '衛星影像': nlscPhoto }, null, { position: 'topright' }).addTo(map);
         hydLayer = L.layerGroup().addTo(map);
         markerLayer = L.layerGroup().addTo(map);
@@ -643,72 +634,6 @@
         btn.disabled = false;
       }
     }
-
-    
-      function triggerLongPressQuery(lat, lng) {
-        if (typeof lat !== 'number' || typeof lng !== 'number' || Number.isNaN(lat) || Number.isNaN(lng)) return;
-        const coordEl = document.getElementById('coordInput');
-        if (coordEl) {
-          coordEl.value = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
-          coordEl.dispatchEvent(new Event('input', { bubbles: true }));
-        }
-        if (typeof clearStatus === 'function') clearStatus();
-        if (typeof searchCoord === 'function') {
-          searchCoord();
-        } else if (typeof renderHydrants === 'function') {
-          renderHydrants(lat, lng, `地圖長按點 (${lat.toFixed(5)}, ${lng.toFixed(5)})`);
-        }
-      }
-
-      function bindMapLongPress(targetMap) {
-        if (!targetMap || targetMap._longPressBound) return;
-        targetMap._longPressBound = true;
-
-        targetMap.on('contextmenu', (e) => {
-          if (e && e.originalEvent && e.originalEvent.preventDefault) {
-            e.originalEvent.preventDefault();
-          }
-          if (e && e.latlng) {
-            triggerLongPressQuery(e.latlng.lat, e.latlng.lng);
-          }
-        });
-
-        const container = targetMap.getContainer();
-        let pressTimer = null;
-        let startPt = null;
-
-        container.addEventListener('touchstart', (ev) => {
-          if (!ev.touches || ev.touches.length !== 1) return;
-          const t = ev.touches[0];
-          startPt = { x: t.clientX, y: t.clientY };
-          clearTimeout(pressTimer);
-          pressTimer = setTimeout(() => {
-            if (!startPt) return;
-            const rect = container.getBoundingClientRect();
-            const latlng = targetMap.containerPointToLatLng([startPt.x - rect.left, startPt.y - rect.top]);
-            triggerLongPressQuery(latlng.lat, latlng.lng);
-            startPt = null;
-          }, 600);
-        }, { passive: true });
-
-        container.addEventListener('touchmove', (ev) => {
-          if (!startPt || !ev.touches || ev.touches.length !== 1) return;
-          const t = ev.touches[0];
-          if (Math.hypot(t.clientX - startPt.x, t.clientY - startPt.y) > 12) {
-            clearTimeout(pressTimer);
-            startPt = null;
-          }
-        }, { passive: true });
-
-        const cancelPress = () => {
-          clearTimeout(pressTimer);
-          startPt = null;
-        };
-        container.addEventListener('touchend', cancelPress, { passive: true });
-        container.addEventListener('touchcancel', cancelPress, { passive: true });
-      }
-      }
-      }
 
     function renderHydrants(centerLat, centerLng, label) {
       const found = [];
@@ -881,49 +806,19 @@
     }
 
     function parseCoord(raw) {
-      const str = (raw || '').trim();
-      if (!str) return null;
-
-      const normalize = (a, b) => {
-        let lat = parseFloat(a), lng = parseFloat(b);
-        if (lat > 100 && lng < 50) [lat, lng] = [lng, lat];
-        if (Number.isNaN(lat) || Number.isNaN(lng)) return null;
-        if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
-        return { lat, lng };
-      };
-
-      // 1. Google Maps 分享連結大頭針參數 !3d{lat}!4d{lng}
-      const d34 = str.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/i);
-      if (d34) {
-        const res = normalize(d34[1], d34[2]);
-        if (res) return res;
-      }
-
-      // 2. Google Maps 網址視角/街景 @{lat},{lng}
-      const atMatch = str.match(/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/);
-      if (atMatch) {
-        const res = normalize(atMatch[1], atMatch[2]);
-        if (res) return res;
-      }
-
-      // 3. 查詢參數 query= / q= / ll= / destination=
-      const qMatch = str.match(/(?:[?&](?:query|q|ll|destination|viewpoint)=)(-?\d+(?:\.\d+)?)[,\s]+(-?\d+(?:\.\d+)?)/i);
-      if (qMatch) {
-        const res = normalize(qMatch[1], qMatch[2]);
-        if (res) return res;
-      }
-
-      // 4. 一般文字「緯度, 經度」或空白分隔
-      const m = str.match(/(-?\d+(?:\.\d+)?)\s*[,\s]\s*(-?\d+(?:\.\d+)?)/);
+      const m = (raw || '').match(/(-?\d+\.\d+)\s*[,\s]\s*(-?\d+\.\d+)/);
       if (!m) return null;
-      return normalize(m[1], m[2]);
+      let lat = parseFloat(m[1]), lng = parseFloat(m[2]);
+      if (lat > 100 && lng < 50) [lat, lng] = [lng, lat];
+      if (Number.isNaN(lat) || Number.isNaN(lng)) return null;
+      return { lat, lng };
     }
 
     function searchCoord() {
       clearStatus();
       const parsed = parseCoord(document.getElementById('coordInput').value);
       if (!parsed) {
-        showStatus('無法解析座標，請輸入如 23.9872, 121.6015 的格式。', 'error');
+        showStatus('無法解析座標，請輸入如 22.6273, 120.3014 的格式。', 'error');
         return;
       }
       renderHydrants(parsed.lat, parsed.lng, `座標 (${parsed.lat.toFixed(5)}, ${parsed.lng.toFixed(5)})`);
@@ -1016,7 +911,7 @@
 
       const sel = document.getElementById('districtSelect');
       sel.innerHTML = DISTRICTS.map((d) => `<option value="${d}">${d}</option>`).join('');
-      sel.value = DISTRICTS.includes(APP_CONFIG.defaultDistrict) ? APP_CONFIG.defaultDistrict : '花蓮市';
+      sel.value = DISTRICTS.includes(APP_CONFIG.defaultDistrict) ? APP_CONFIG.defaultDistrict : '苓雅區';
     }
 
     async function initApp() {
@@ -1026,7 +921,7 @@
 
       const c = Array.isArray(APP_CONFIG.defaultCenter) && APP_CONFIG.defaultCenter.length === 2
         ? APP_CONFIG.defaultCenter
-        : [23.9872, 121.6015];
+        : [22.6273, 120.3014];
       renderMap(c[0], c[1], APP_CONFIG.title || '花蓮水源查詢', []);
 
       try {
