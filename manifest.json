@@ -1,0 +1,23 @@
+{
+  "id": "./",
+  "name": "花蓮水源查詢",
+  "short_name": "花蓮水源",
+  "description": "花蓮縣消防栓與門牌極速定位系統（支援離線查詢）",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f4c81",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
