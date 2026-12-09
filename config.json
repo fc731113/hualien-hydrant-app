@@ -3,8 +3,11 @@
   "city": "花蓮縣",
   "title": "花蓮水源查詢",
   "subtitle": "消防栓極速定位系統",
-  "version": "v2.2.0",
-  "updatedAt": "2026/12/07",
+  "version": "v3.1.0-std",
+  "updatedAt": "2026/12/09",
+  "cityPrefixes": [
+    "花蓮縣"
+  ],
   "defaultCenter": [
     23.9872,
     121.6015
@@ -12,7 +15,7 @@
   "defaultZoom": 13,
   "defaultDistrict": "花蓮市",
   "searchRadiusMeters": 500,
-  "maxResults": 15,
+  "maxResults": 25,
   "districts": [
     "花蓮市",
     "鳳林鎮",
