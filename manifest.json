@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "花蓮水源查詢",
-  "short_name": "花蓮水源",
+  "name": "花蓮消防栓查詢",
+  "short_name": "花蓮消防栓",
   "description": "花蓮縣消防栓與門牌極速定位系統（支援離線查詢）",
   "start_url": "./index.html",
   "scope": "./",

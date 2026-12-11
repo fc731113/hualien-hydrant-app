@@ -1,4 +1,4 @@
-﻿const CITY_PREFIX = "hl";
+const CITY_PREFIX = "hl";
 const LEGACY_PREFIX = "hl-water-";
 
 const CORE_CACHE = `${CITY_PREFIX}-core-v1`;
